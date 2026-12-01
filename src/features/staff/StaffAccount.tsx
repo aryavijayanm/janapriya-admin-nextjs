@@ -9,6 +9,7 @@ import { formatDate, formatDateTime } from "@/lib/date";
 import { formatRupees } from "@/lib/money";
 import type { ClearedPeriodView, DutyRowView, StaffAccount as Account, StaffEntryView } from "@/server/services/staff-account.service";
 import {
+    PAY_SOURCE_HINTS,
     STAFF_ENTRY_TYPE_LABELS,
     STAFF_PAYMENT_MODE_LABELS,
     STAFF_RECEIVED_MODE_LABELS,
@@ -49,6 +50,19 @@ function Status({ settled }: { settled: boolean }) {
         </span>
     ) : (
         <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">To settle</span>
+    );
+}
+
+/**
+ * "(Use Janapriya Acc or office cash…)" / "(Don't use Janapriya Acc)" -- which
+ * account to pay from, by the branch of the order the salary was earned on.
+ * Outside is in red: it's the one that must not go wrong.
+ */
+function PayHint({ branch, className = "" }: { branch: "KERALA" | "OUTSIDE"; className?: string }) {
+    return (
+        <span className={`font-semibold ${branch === "OUTSIDE" ? "text-red-700" : "text-green-700"} ${className}`}>
+            ({PAY_SOURCE_HINTS[branch]})
+        </span>
     );
 }
 
@@ -252,10 +266,34 @@ export function StaffAccount({ account, header }: { account: Account; header: Re
 
                 {isFirstPage ? (
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4">
-                        <p className="text-lg font-bold text-gray-900">
-                            {toSettle.balance >= 0 ? "Balance to pay: " : "Advance given – staff has to return: "}
-                            <span className={toSettle.balance < 0 ? "text-amber-700" : ""}>{formatRupees(Math.abs(toSettle.balance))}</span>
-                        </p>
+                        <div className="space-y-1">
+                            <p className="text-lg font-bold text-gray-900">
+                                {toSettle.balance >= 0 ? "Balance to pay: " : "Advance given – staff has to return: "}
+                                <span className={toSettle.balance < 0 ? "text-amber-700" : ""}>{formatRupees(Math.abs(toSettle.balance))}</span>
+                                {toSettle.paySource?.kind === "single" && (
+                                    <PayHint branch={toSettle.paySource.branch} className="ml-2 text-sm" />
+                                )}
+                            </p>
+                            {/* Earned on both Kerala and outside orders: show the parts. */}
+                            {toSettle.paySource?.kind === "split" && (
+                                <ul className="space-y-0.5 text-sm tabular-nums text-gray-700">
+                                    <li>
+                                        From Kerala orders: <strong>{signedRupees(toSettle.paySource.kerala)}</strong>{" "}
+                                        <PayHint branch="KERALA" />
+                                    </li>
+                                    <li>
+                                        From outside orders: <strong>{signedRupees(toSettle.paySource.outside)}</strong>{" "}
+                                        <PayHint branch="OUTSIDE" />
+                                    </li>
+                                    {toSettle.paySource.other !== 0 && (
+                                        <li>
+                                            Advances, extras and earlier balance:{" "}
+                                            <strong>{signedRupees(toSettle.paySource.other)}</strong>
+                                        </li>
+                                    )}
+                                </ul>
+                            )}
+                        </div>
                         <div className="flex flex-wrap gap-2">
                             {/* title = the browser's own tooltip, shown on hover */}
                             <Button

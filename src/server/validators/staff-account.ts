@@ -21,6 +21,16 @@ export const STAFF_PAYMENT_MODE_LABELS: Record<StaffPaymentModeValue, string> = 
 };
 
 /**
+ * The hint next to "Balance to pay": which account the salary may be paid
+ * from, by the branch of the order it was earned on (see domain/staff-pay-source.ts).
+ * One place for the wording, so every screen says it the same way.
+ */
+export const PAY_SOURCE_HINTS: Record<"KERALA" | "OUTSIDE", string> = {
+    KERALA: "Use Janapriya Acc or office cash(less than 10k)",
+    OUTSIDE: "Don't use Janapriya Acc",
+};
+
+/**
  * How money can come BACK from the staff (RECEIVED entries). Same stored
  * values as above, worded for the other direction; "from customer" doesn't
  * apply here.

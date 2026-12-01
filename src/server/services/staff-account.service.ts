@@ -12,6 +12,7 @@ import {
     type SettledState,
     type ToSettleRow,
 } from "@/server/domain/staff-earnings";
+import { paySource, type PayBranch, type PaySource } from "@/server/domain/staff-pay-source";
 import { formatRupees } from "@/lib/money";
 import { ALL_ROLES, assertRole, type AuthUser } from "@/server/services/authz";
 import { WRITE_OFF_ROLES, type ClearSalaryInput, type StaffEntryInput } from "@/server/validators/staff-account";
@@ -170,6 +171,20 @@ async function loadToSettle(db: Db | Tx, staffId: number, { estimate = false } =
     const carried = last && last.finalAmount < 0 ? last.finalAmount : 0;
     const earned = rows.reduce((sum, r) => sum + r.amount, 0);
     const { extras, recovered, paid } = entryTotals(entries);
+    const balance = carried + earned + extras + recovered - paid;
+
+    // For the "which account to pay from" hint: duty earned per branch of
+    // its order, and the branch of the most recent duty (used when there is
+    // no duty to settle -- owner's decision).
+    const earnedByBranch: Record<PayBranch, number> = { KERALA: 0, OUTSIDE: 0 };
+    for (const r of rows) {
+        const branch = orders.get(r.orderId)?.branch;
+        if (branch === "KERALA" || branch === "OUTSIDE") earnedByBranch[branch] += r.amount;
+    }
+    const latestDuty = duties.reduce<(typeof duties)[number] | null>(
+        (latest, d) => (!latest || d.startDate > latest.startDate ? d : latest),
+        null,
+    );
 
     return {
         rows,
@@ -180,8 +195,13 @@ async function loadToSettle(db: Db | Tx, staffId: number, { estimate = false } =
         extras,
         recovered,
         paid,
-        balance: carried + earned + extras + recovered - paid,
+        balance,
         lastClearedOn: last?.clearedOn ?? null,
+        paySource: paySource({
+            balance,
+            earned: earnedByBranch,
+            latestDutyBranch: latestDuty ? latestDuty.order.branch : null,
+        }),
     };
 }
 
@@ -286,6 +306,8 @@ export interface StaffAccount {
         paid: number;
         balance: number;
         lastClearedOn: Date | null;
+        /** Which account to pay the balance from (by order branch); null = no hint. */
+        paySource: PaySource | null;
     };
     /** This user may add/void a Write off (Owner only). */
     canWriteOff: boolean;
@@ -384,6 +406,7 @@ export async function getStaffAccount(db: Db, user: AuthUser, staffId: number, p
             paid: open.paid,
             balance: open.balance,
             lastClearedOn: open.lastClearedOn,
+            paySource: open.paySource,
         },
         canWriteOff: (WRITE_OFF_ROLES as readonly Role[]).includes(user.role),
         cleared,
