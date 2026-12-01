@@ -2,7 +2,7 @@ import "server-only";
 
 import ExcelJS from "exceljs";
 import { formatDate } from "@/lib/date";
-import { ACCOUNT_SOURCE_LABELS, accountModeLabel, type AccountExportRange } from "@/server/validators/account-book";
+import { ACCOUNT_SOURCE_LABELS, type AccountExportRange } from "@/server/validators/account-book";
 import type { AccountBookRow } from "@/server/services/account-book.service";
 
 // Builds the Owner's .xlsx download from the book's rows. Kept apart from
@@ -57,7 +57,7 @@ export async function buildAccountBookXlsx(rows: AccountBookRow[], range: Accoun
             details: row.remarks ?? "",
             in: row.direction === "IN" ? row.amount : null,
             out: row.direction === "OUT" ? row.amount : null,
-            how: accountModeLabel(row.source, row.mode),
+            how: row.mode,
             account: row.accountDetails ?? "",
             recordedBy: row.recordedBy ?? "",
         });

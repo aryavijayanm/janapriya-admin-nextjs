@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { FormField } from "@/components/ui/FormField";
+import { PaymentModeInput } from "@/components/ui/PaymentModeInput";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { formatDate } from "@/lib/date";
@@ -13,7 +13,7 @@ import { RupeesInput } from "@/features/order/dutyFields";
 import { formatRupees } from "@/lib/money";
 import { recordPaymentAction } from "@/features/order/order.actions";
 import { useServerAction } from "@/hooks/useServerAction";
-import { PAYMENT_MODES, PAYMENT_MODE_LABELS, paymentSchema, type PaymentModeValue } from "@/server/validators/payment";
+import { paymentSchema } from "@/server/validators/payment";
 import { balanceDue, contractAmountDue } from "@/server/domain/payments";
 
 /** One payment already recorded on this order (any contract), for the double-entry check. */
@@ -22,7 +22,7 @@ export interface ExistingOrderPayment {
     contractNumber: number;
     amount: number;
     paidOn: Date;
-    mode: PaymentModeValue;
+    mode: string;
     voidedAt: Date | null;
     recordedBy: { name: string } | null;
 }
@@ -62,7 +62,7 @@ export function AddPaymentDialog({ contract, orderPayments, today, onClose }: Ad
     const due = balanceDue(amountDue, contract.paidAmount);
     const [amount, setAmount] = useState(due > 0 ? due : Number.NaN);
     const [paidOn, setPaidOn] = useState("");
-    const [mode, setMode] = useState<PaymentModeValue | "">("");
+    const [mode, setMode] = useState("");
     const [accountDetails, setAccountDetails] = useState("");
     const { run, isPending: isSubmitting, error, setError } = useServerAction();
     // Look-alike payments found; null = no warning showing.
@@ -140,16 +140,7 @@ export function AddPaymentDialog({ contract, orderPayments, today, onClose }: Ad
                 </div>
 
                 <FormField label="How it was paid" htmlFor="payment-mode">
-                    <Select id="payment-mode" value={mode} onChange={(e) => setMode(e.target.value as PaymentModeValue)}>
-                        <option value="" disabled>
-                            Select…
-                        </option>
-                        {PAYMENT_MODES.map((m) => (
-                            <option key={m} value={m}>
-                                {PAYMENT_MODE_LABELS[m]}
-                            </option>
-                        ))}
-                    </Select>
+                    <PaymentModeInput id="payment-mode" value={mode} onChange={setMode} />
                 </FormField>
 
                 <FormField label="Account details (optional)" htmlFor="payment-account">
@@ -172,7 +163,7 @@ export function AddPaymentDialog({ contract, orderPayments, today, onClose }: Ad
                         <ul className="space-y-1 text-sm text-amber-900">
                             {lookAlikes.map((p) => (
                                 <li key={p.id}>
-                                    Contract #{p.contractNumber} · {formatRupees(p.amount)} · {PAYMENT_MODE_LABELS[p.mode]}
+                                    Contract #{p.contractNumber} · {formatRupees(p.amount)} · {p.mode}
                                     {p.recordedBy && ` · by ${p.recordedBy.name}`}
                                 </li>
                             ))}

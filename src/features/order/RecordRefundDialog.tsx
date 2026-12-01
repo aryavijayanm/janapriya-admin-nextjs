@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { FormField } from "@/components/ui/FormField";
+import { PaymentModeInput } from "@/components/ui/PaymentModeInput";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { RupeesInput } from "@/features/order/dutyFields";
@@ -12,7 +12,7 @@ import { formatRupees } from "@/lib/money";
 import { recordRefundAction } from "@/features/order/order.actions";
 import { useServerAction } from "@/hooks/useServerAction";
 import { refundDue } from "@/server/domain/payments";
-import { PAYMENT_MODE_LABELS, REFUND_MODES, refundSchema, type RefundModeValue } from "@/server/validators/payment";
+import { refundSchema } from "@/server/validators/payment";
 
 interface RecordRefundDialogProps {
     contract: { id: number; contractNumber: number; charge: number | null; paidAmount: number; refundedAmount: number };
@@ -29,7 +29,7 @@ export function RecordRefundDialog({ contract, today, onClose }: RecordRefundDia
     const due = refundDue(contract);
     const [amount, setAmount] = useState(due > 0 ? due : Number.NaN);
     const [refundedOn, setRefundedOn] = useState("");
-    const [mode, setMode] = useState<RefundModeValue | "">("");
+    const [mode, setMode] = useState("");
     const [accountDetails, setAccountDetails] = useState("");
     const [remarks, setRemarks] = useState("");
     const { run, isPending, error, setError } = useServerAction();
@@ -78,16 +78,7 @@ export function RecordRefundDialog({ contract, today, onClose }: RecordRefundDia
                 </div>
 
                 <FormField label="How it was refunded" htmlFor="refund-mode">
-                    <Select id="refund-mode" value={mode} onChange={(e) => setMode(e.target.value as RefundModeValue)}>
-                        <option value="" disabled>
-                            Select…
-                        </option>
-                        {REFUND_MODES.map((m) => (
-                            <option key={m} value={m}>
-                                {PAYMENT_MODE_LABELS[m]}
-                            </option>
-                        ))}
-                    </Select>
+                    <PaymentModeInput id="refund-mode" value={mode} onChange={setMode} />
                 </FormField>
 
                 <FormField label="Remarks" htmlFor="refund-remarks">

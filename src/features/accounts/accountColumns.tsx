@@ -6,7 +6,7 @@ import type { TableColumn } from "@/components/ui/Table";
 import { formatDate } from "@/lib/date";
 import { formatRupees } from "@/lib/money";
 import type { AccountBookRow } from "@/server/services/account-book.service";
-import { ACCOUNT_SOURCE_LABELS, accountModeLabel } from "@/server/validators/account-book";
+import { ACCOUNT_SOURCE_LABELS } from "@/server/validators/account-book";
 
 /** "Rama · K7QT #2 · Patient in hospital" -- what the row is about. */
 function details(row: AccountBookRow): string {
@@ -91,7 +91,7 @@ export function accountColumns({
         // Receipts first, Payments second -- the same order everywhere (owner's decision).
         { header: "Receipts", accessor: (row) => (row.direction === "IN" ? amountCell(row, "text-green-700") : null) },
         { header: "Payments", accessor: (row) => (row.direction === "OUT" ? amountCell(row, "text-red-700") : null) },
-        { header: "How", accessor: (row) => <span className={strike(row)}>{accountModeLabel(row.source, row.mode)}</span> },
+        { header: "How", accessor: (row) => <span className={strike(row)}>{row.mode}</span> },
         ...actions,
     ];
 }

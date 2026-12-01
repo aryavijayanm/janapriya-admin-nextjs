@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/Button";
 import { formatDate } from "@/lib/date";
 import { formatRupees } from "@/lib/money";
 import { paymentStatusStyle } from "@/features/order/paymentStatus";
-import { PAYMENT_MODE_LABELS } from "@/server/validators/payment";
 import { balanceDue, contractAmountDue, refundDue } from "@/server/domain/payments";
 import type { OrderDetails } from "@/server/services/order.service";
 
@@ -149,7 +148,7 @@ export function ContractPaymentsDialog({
                                 key={p.id}
                                 date={p.paidOn}
                                 amount={p.amount}
-                                how={PAYMENT_MODE_LABELS[p.mode]}
+                                how={p.mode}
                                 account={p.accountDetails}
                                 recordedBy={p.recordedBy?.name ?? null}
                                 voided={p.voidedAt ? { by: p.voidedBy?.name ?? null, on: p.voidedAt, reason: p.voidReason } : null}
@@ -169,7 +168,7 @@ export function ContractPaymentsDialog({
                                     key={r.id}
                                     date={r.refundedOn}
                                     amount={r.amount}
-                                    how={PAYMENT_MODE_LABELS[r.mode]}
+                                    how={r.mode}
                                     note={r.remarks}
                                     account={r.accountDetails}
                                     recordedBy={r.recordedBy?.name ?? null}

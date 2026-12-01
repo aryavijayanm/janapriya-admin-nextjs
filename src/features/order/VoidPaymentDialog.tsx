@@ -10,10 +10,10 @@ import { formatDate } from "@/lib/date";
 import { formatRupees } from "@/lib/money";
 import { voidPaymentAction } from "@/features/order/order.actions";
 import { useServerAction } from "@/hooks/useServerAction";
-import { PAYMENT_MODE_LABELS, voidPaymentSchema, type PaymentModeValue } from "@/server/validators/payment";
+import { voidPaymentSchema } from "@/server/validators/payment";
 
 interface VoidPaymentDialogProps {
-    payment: { id: number; amount: number; paidOn: Date; mode: PaymentModeValue };
+    payment: { id: number; amount: number; paidOn: Date; mode: string };
     onClose: () => void;
 }
 
@@ -39,7 +39,7 @@ export function VoidPaymentDialog({ payment, onClose }: VoidPaymentDialogProps) 
             <div className="space-y-4">
                 <p className="text-sm text-gray-600">
                     Void <span className="font-semibold text-gray-900">{formatRupees(payment.amount)}</span> (
-                    {PAYMENT_MODE_LABELS[payment.mode]}, {formatDate(payment.paidOn)})? It stays in the history,
+                    {payment.mode}, {formatDate(payment.paidOn)})? It stays in the history,
                     crossed out, and no longer counts. If it was only entered wrongly, record it again afterwards.
                 </p>
                 <FormField label="Reason" htmlFor="void-reason">

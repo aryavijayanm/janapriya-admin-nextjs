@@ -5,6 +5,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { FormField } from "@/components/ui/FormField";
+import { PaymentModeInput } from "@/components/ui/PaymentModeInput";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { DateTextInput } from "@/components/ui/DateTextInput";
@@ -12,12 +13,7 @@ import { formatDate, parseDayMonthYear } from "@/lib/date";
 import { useServerAction } from "@/hooks/useServerAction";
 import { RupeesInput } from "@/features/order/dutyFields";
 import { addAccountEntryAction, updateAccountEntryAction } from "@/features/accounts/accounts.actions";
-import {
-    ACCOUNT_DIRECTION_LABELS,
-    ACCOUNT_ENTRY_MODES,
-    ACCOUNT_ENTRY_MODE_LABELS,
-    accountEntrySchema,
-} from "@/server/validators/account-book";
+import { ACCOUNT_DIRECTION_LABELS, accountEntrySchema } from "@/server/validators/account-book";
 import type { AccountBookRow } from "@/server/services/account-book.service";
 
 interface AccountEntryDialogProps {
@@ -84,16 +80,7 @@ export function AccountEntryDialog({ entry, today, onClose }: AccountEntryDialog
                         <RupeesInput id="account-amount" value={amount} onChange={setAmount} />
                     </FormField>
                     <FormField label="How" htmlFor="account-mode">
-                        <Select id="account-mode" value={mode} onChange={(e) => setMode(e.target.value)}>
-                            <option value="" disabled>
-                                Select…
-                            </option>
-                            {ACCOUNT_ENTRY_MODES.map((m) => (
-                                <option key={m} value={m}>
-                                    {ACCOUNT_ENTRY_MODE_LABELS[m]}
-                                </option>
-                            ))}
-                        </Select>
+                        <PaymentModeInput id="account-mode" value={mode} onChange={setMode} />
                     </FormField>
                 </div>
 

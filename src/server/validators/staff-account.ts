@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { dateField, rupees } from "./order";
+import { paymentModeText } from "./text";
 
 // Shared by the server (staff.actions, staff-account.service) and the browser
 // (the staff account dialogs), so both enforce the same rules. No
@@ -7,18 +8,9 @@ import { dateField, rupees } from "./order";
 //
 // Dates arrive as yyyy-mm-dd: the form's DD/MM/YYYY text box is converted
 // with parseDayMonthYear() (lib/date.ts) before sending.
-
-export const STAFF_PAYMENT_MODES = ["CASH_OFFICE", "CASH_OWNER", "CASH_CUSTOMER", "ONLINE_TRANSFER", "OTHER"] as const;
-export type StaffPaymentModeValue = (typeof STAFF_PAYMENT_MODES)[number];
-
-/** What each mode is called on screen -- one place, used by every staff-money screen. */
-export const STAFF_PAYMENT_MODE_LABELS: Record<StaffPaymentModeValue, string> = {
-    CASH_OFFICE: "Cash from Office",
-    CASH_OWNER: "Cash from Owner",
-    CASH_CUSTOMER: "Cash from customer",
-    ONLINE_TRANSFER: "Online transfer",
-    OTHER: "Other",
-};
+//
+// "How it was paid / received" is free text now (validators/text.ts), so the
+// old fixed lists and their labels are gone.
 
 /**
  * The hint next to "Balance to pay": which account the salary may be paid
@@ -28,21 +20,6 @@ export const STAFF_PAYMENT_MODE_LABELS: Record<StaffPaymentModeValue, string> = 
 export const PAY_SOURCE_HINTS: Record<"KERALA" | "OUTSIDE", string> = {
     KERALA: "Use Janapriya Acc or office cash(less than 10k)",
     OUTSIDE: "Don't use Janapriya Acc",
-};
-
-/**
- * How money can come BACK from the staff (RECEIVED entries). Same stored
- * values as above, worded for the other direction; "from customer" doesn't
- * apply here.
- */
-export const STAFF_RECEIVED_MODES = ["CASH_OFFICE", "CASH_OWNER", "ONLINE_TRANSFER", "OTHER"] as const;
-export type StaffReceivedModeValue = (typeof STAFF_RECEIVED_MODES)[number];
-
-export const STAFF_RECEIVED_MODE_LABELS: Record<StaffReceivedModeValue, string> = {
-    CASH_OFFICE: "Cash to Office",
-    CASH_OWNER: "Cash to Owner",
-    ONLINE_TRANSFER: "Online transfer",
-    OTHER: "Other",
 };
 
 /**
@@ -80,7 +57,8 @@ const accountDetails = z
     .max(200, "Account details can be at most 200 characters")
     .transform((value) => (value === "" ? null : value));
 
-const mode = z.enum(STAFF_PAYMENT_MODES, { error: "Please choose how it was paid" });
+// Free text ("Cash-Office", "JF"...), see validators/text.ts.
+const mode = paymentModeText("Please write how it was paid");
 
 /**
  * "+ Add entry": money PAID to the staff, a one-time EXTRA for them, or --
@@ -108,7 +86,7 @@ export const staffEntrySchema = z.discriminatedUnion("type", [
         amount: rupees("Amount"),
         entryDate: dateField("Date received"),
         remarks,
-        mode: z.enum(STAFF_RECEIVED_MODES, { error: "Please choose how it was received" }),
+        mode: paymentModeText("Please write how it was received"),
         accountDetails,
     }),
     z.object({

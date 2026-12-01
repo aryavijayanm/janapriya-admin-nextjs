@@ -48,7 +48,7 @@ export interface AccountBookRow {
     direction: AccountDirectionValue;
     /** Always a positive number; `direction` says in or out. */
     amount: number;
-    /** The stored "how" value -- label it with accountModeLabel(source, mode). */
+    /** How the money moved, as typed ("Cash-Office", "JF", ...). Shown as it is. */
     mode: string;
     /** Customer or staff name (null for typed entries). */
     name: string | null;

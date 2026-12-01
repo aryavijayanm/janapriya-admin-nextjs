@@ -8,13 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { formatRupees } from "@/lib/money";
 import type { ClearedPeriodView, DutyRowView, StaffAccount as Account, StaffEntryView } from "@/server/services/staff-account.service";
-import {
-    PAY_SOURCE_HINTS,
-    STAFF_ENTRY_TYPE_LABELS,
-    STAFF_PAYMENT_MODE_LABELS,
-    STAFF_RECEIVED_MODE_LABELS,
-    type StaffReceivedModeValue,
-} from "@/server/validators/staff-account";
+import { PAY_SOURCE_HINTS, STAFF_ENTRY_TYPE_LABELS } from "@/server/validators/staff-account";
 import { AddStaffEntryDialog } from "@/features/staff/AddStaffEntryDialog";
 import { VoidStaffEntryDialog } from "@/features/staff/VoidStaffEntryDialog";
 import { ClearSalaryDialog } from "@/features/staff/ClearSalaryDialog";
@@ -133,9 +127,7 @@ export function StaffAccount({ account, header }: { account: Account; header: Re
                     <span className={strike}>{e.remarks}</span>
                     {e.mode && (
                         <p className={`text-xs text-gray-500 ${strike}`}>
-                            {e.type === "RECEIVED"
-                                ? STAFF_RECEIVED_MODE_LABELS[e.mode as StaffReceivedModeValue] ?? STAFF_PAYMENT_MODE_LABELS[e.mode]
-                                : STAFF_PAYMENT_MODE_LABELS[e.mode]}
+                            {e.mode}
                             {e.accountDetails && ` · ${e.accountDetails}`}
                         </p>
                     )}
