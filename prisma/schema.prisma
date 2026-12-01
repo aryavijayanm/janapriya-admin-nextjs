@@ -589,3 +589,27 @@ model AccountEntry {
 
   @@index([entryDate])
 }
+
+// --- Login protection -----------------------------------------------------------
+//
+// One row per login attempt, right or wrong. Before checking a password, the
+// login counts the recent WRONG attempts for that username (and that IP); too
+// many and it refuses for a while (see server/domain/login-throttle.ts).
+// Kept in Postgres -- not in memory -- so the count survives a restart or
+// deploy and works however the app is hosted.
+//
+// `username` is what was TYPED (lower-cased), with no link to User on
+// purpose: attempts on usernames that don't exist are counted too, so the
+// "too many attempts" message never reveals which usernames are real.
+// Rows older than 30 days are deleted by the nightly job.
+model LoginAttempt {
+  id        Int      @id @default(autoincrement())
+  username  String
+  // From the request headers the host sets; null when unknown.
+  ip        String?
+  success   Boolean
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@index([username, createdAt])
+  @@index([ip, createdAt])
+}
