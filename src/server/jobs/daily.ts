@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Db } from "@/server/db/client";
+import { deleteOldLoginAttempts } from "@/server/services/auth.service";
 import { startDueContracts } from "@/server/services/order.service";
 import { refreshAllStaffBalances } from "@/server/services/staff-balance.service";
 
@@ -22,6 +23,7 @@ export interface DailyJobsReport {
     contractsCreated: number;
     staffBalancesChecked: number;
     staffBalancesChanged: number;
+    loginAttemptsDeleted: number;
 }
 
 export async function runDailyJobs(db: Db): Promise<DailyJobsReport> {
@@ -31,9 +33,13 @@ export async function runDailyJobs(db: Db): Promise<DailyJobsReport> {
     // 2. Refresh every staff member's stored balance (the balances look-up):
     //    yesterday's day for staff on duty, and heals any refresh a save missed.
     const balances = await refreshAllStaffBalances(db);
+    // 3. Housekeeping: login attempts older than 30 days (login protection only
+    //    needs the last 15 minutes; the rest is kept a while to look back at).
+    const loginAttemptsDeleted = await deleteOldLoginAttempts(db);
     return {
         contractsCreated: created,
         staffBalancesChecked: balances.checked,
         staffBalancesChanged: balances.changed,
+        loginAttemptsDeleted,
     };
 }

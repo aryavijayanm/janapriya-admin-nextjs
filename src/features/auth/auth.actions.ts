@@ -16,6 +16,7 @@ import { AuthError } from "@/server/domain/errors";
 import { login, logout } from "@/server/services/auth.service";
 import { loginSchema } from "@/server/validators/auth";
 import { SESSION_COOKIE, clearSessionCookie, setSessionCookie } from "@/app/_lib/session";
+import { clientIp } from "@/app/_lib/request";
 
 // Exporting a type is fine from a "use server" file -- types vanish at compile
 // time. Exporting a constant or a non-async function is not allowed.
@@ -36,7 +37,9 @@ export async function loginAction(
     }
 
     try {
-        const { token } = await login(db, parsed.data);
+        // The IP is read here (Next.js) and handed to the service as a plain
+        // value, so the service stays framework-free.
+        const { token } = await login(db, parsed.data, { ip: await clientIp() });
         await setSessionCookie(token);
     } catch (error) {
         // Expected failure -> a message on the form. Anything else (database
