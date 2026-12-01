@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { FormField } from "@/components/ui/FormField";
+import { PaymentModeInput } from "@/components/ui/PaymentModeInput";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { DateTextInput } from "@/components/ui/DateTextInput";
@@ -14,10 +14,6 @@ import { useServerAction } from "@/hooks/useServerAction";
 import { RupeesInput } from "@/features/order/dutyFields";
 import { addStaffEntryAction } from "@/features/staff/staff.actions";
 import {
-    STAFF_PAYMENT_MODES,
-    STAFF_PAYMENT_MODE_LABELS,
-    STAFF_RECEIVED_MODES,
-    STAFF_RECEIVED_MODE_LABELS,
     STAFF_ENTRY_TYPE_LABELS,
     staffEntrySchema,
     type StaffEntryTypeValue,
@@ -66,7 +62,7 @@ export function AddStaffEntryDialog({ staffId, owes, canWriteOff, onClose }: Add
 
     const chooseType = (value: StaffEntryTypeValue) => {
         setType(value);
-        setMode(""); // the "how" lists differ by direction
+        setMode(""); // paid and received are different money: start "how" empty
         setError("");
     };
 
@@ -136,22 +132,7 @@ export function AddStaffEntryDialog({ staffId, owes, canWriteOff, onClose }: Add
 
                 {movesMoney && (
                     <FormField label={type === "PAID" ? "How it was paid" : "How it was received"} htmlFor="entry-mode">
-                        <Select id="entry-mode" value={mode} onChange={(e) => setMode(e.target.value)}>
-                            <option value="" disabled>
-                                Select…
-                            </option>
-                            {type === "PAID"
-                                ? STAFF_PAYMENT_MODES.map((m) => (
-                                      <option key={m} value={m}>
-                                          {STAFF_PAYMENT_MODE_LABELS[m]}
-                                      </option>
-                                  ))
-                                : STAFF_RECEIVED_MODES.map((m) => (
-                                      <option key={m} value={m}>
-                                          {STAFF_RECEIVED_MODE_LABELS[m]}
-                                      </option>
-                                  ))}
-                        </Select>
+                        <PaymentModeInput id="entry-mode" value={mode} onChange={setMode} />
                     </FormField>
                 )}
 

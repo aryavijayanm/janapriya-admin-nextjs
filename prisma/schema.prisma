@@ -300,16 +300,6 @@ model Contract {
   @@index([startDate]) // activities: contracts started on a day
 }
 
-// How a customer's money reached us. Recording only -- no money moves through
-// the app. PAID_TO_STAFF matters for staff money later (step 3).
-enum PaymentMode {
-  CASH_OFFICE
-  CASH_OWNER
-  TO_ACCOUNT
-  PAID_TO_STAFF
-  OTHER
-}
-
 enum PaymentStatus {
   NOT_PAID
   PARTLY_PAID
@@ -328,7 +318,9 @@ model Payment {
   amount         Int // whole rupees, more than 0
   // The day the customer paid -- typed by the user (often recorded later).
   paidOn         DateTime    @db.Date
-  mode           PaymentMode
+  // How it reached us, typed freely ("Cash-Office", "JF", ...). Was a fixed
+  // list until 2026-12; old values were converted to the same words.
+  mode           String
   accountDetails String? // optional, e.g. "Rama SBI"
   recordedById   Int?
   recordedBy     User?       @relation("PaymentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
@@ -353,7 +345,7 @@ model Refund {
   contract       Contract    @relation(fields: [contractId], references: [id])
   amount         Int // whole rupees, more than 0
   refundedOn     DateTime    @db.Date
-  mode           PaymentMode // how it was given back (PAID_TO_STAFF not used)
+  mode           String // how it was given back, typed freely
   accountDetails String?
   remarks        String
   recordedById   Int?
@@ -450,15 +442,6 @@ enum StaffEntryType {
   WRITE_OFF
 }
 
-// How money moved (PAID and RECEIVED entries only).
-enum StaffPaymentMode {
-  CASH_OFFICE
-  CASH_OWNER
-  CASH_CUSTOMER
-  ONLINE_TRANSFER
-  OTHER
-}
-
 // One payment or extra. Never edited: a mistake is voided (kept, crossed
 // out). Once settlementId is set (cleared) it is Settled and can't be voided.
 model StaffAccountEntry {
@@ -471,7 +454,7 @@ model StaffAccountEntry {
   // The true date it happened (date of pay / of the extra), even if entered later.
   entryDate      DateTime          @db.Date
   remarks        String
-  mode           StaffPaymentMode? // PAID and RECEIVED only
+  mode           String? // how money moved, typed freely; PAID and RECEIVED only
   accountDetails String?
   recordedById   Int?
   recordedBy     User?             @relation("StaffEntryRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
@@ -554,13 +537,6 @@ enum AccountDirection {
   OUT
 }
 
-enum AccountEntryMode {
-  CASH_OFFICE
-  CASH_OWNER
-  ONLINE
-  OTHER
-}
-
 // Soft delete: a deleted entry stays in the database, hidden from the book.
 enum AccountEntryStatus {
   ACTIVE
@@ -574,7 +550,7 @@ model AccountEntry {
   entryDate    DateTime           @db.Date
   direction    AccountDirection
   amount       Int // whole rupees, more than 0 (direction says in or out)
-  mode         AccountEntryMode
+  mode         String // how the money moved, typed freely
   reason       String
   status       AccountEntryStatus @default(ACTIVE)
   recordedById Int?

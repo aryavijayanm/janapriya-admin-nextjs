@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { FormField } from "@/components/ui/FormField";
+import { PaymentModeInput } from "@/components/ui/PaymentModeInput";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { DateTextInput } from "@/components/ui/DateTextInput";
@@ -13,12 +13,7 @@ import { parseDayMonthYear } from "@/lib/date";
 import { formatRupees } from "@/lib/money";
 import { useServerAction } from "@/hooks/useServerAction";
 import { clearStaffSalaryAction } from "@/features/staff/staff.actions";
-import {
-    STAFF_PAYMENT_MODES,
-    STAFF_PAYMENT_MODE_LABELS,
-    clearSalarySchema,
-    type StaffPaymentModeValue,
-} from "@/server/validators/staff-account";
+import { clearSalarySchema } from "@/server/validators/staff-account";
 
 interface ClearSalaryDialogProps {
     staffId: number;
@@ -33,7 +28,7 @@ interface ClearSalaryDialogProps {
 export function ClearSalaryDialog({ staffId, staffName, totals, onClose }: ClearSalaryDialogProps) {
     const final = totals.balance;
     const [date, setDate] = useState("");
-    const [mode, setMode] = useState<StaffPaymentModeValue | "">("");
+    const [mode, setMode] = useState("");
     const [remarks, setRemarks] = useState("Final salary");
     const [accountDetails, setAccountDetails] = useState("");
     const { run, isPending, error, setError } = useServerAction();
@@ -93,16 +88,7 @@ export function ClearSalaryDialog({ staffId, staffName, totals, onClose }: Clear
                                 <DateTextInput id="clear-date" value={date} onChange={setDate} />
                             </FormField>
                             <FormField label="How it was paid" htmlFor="clear-mode">
-                                <Select id="clear-mode" value={mode} onChange={(e) => setMode(e.target.value as StaffPaymentModeValue)}>
-                                    <option value="" disabled>
-                                        Select…
-                                    </option>
-                                    {STAFF_PAYMENT_MODES.map((m) => (
-                                        <option key={m} value={m}>
-                                            {STAFF_PAYMENT_MODE_LABELS[m]}
-                                        </option>
-                                    ))}
-                                </Select>
+                                <PaymentModeInput id="clear-mode" value={mode} onChange={setMode} />
                             </FormField>
                         </div>
                         <FormField label="Remarks" htmlFor="clear-remarks">

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Prisma, type Branch, type PaymentMode, type PaymentStatus, type Role } from "@prisma/client";
+import { Prisma, type Branch, type PaymentStatus, type Role } from "@prisma/client";
 import type { Db } from "@/server/db/client";
 import { escapeLike } from "@/server/db/like";
 import type { PaginatedResult } from "@/server/db/paginate";
@@ -125,7 +125,7 @@ export interface PaymentsContractRow {
     paymentStatus: PaymentStatus;
     writtenOffAmount: number;
     /** The latest payment that counts: "Paid on" and "How". */
-    lastPayment: { paidOn: Date; mode: PaymentMode } | null;
+    lastPayment: { paidOn: Date; mode: string } | null;
     /** The WhatsApp payment reminder, once sent (at most one per contract). */
     reminder: { sentAt: Date; sentBy: string | null } | null;
 }

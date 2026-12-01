@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { dateField, rupees } from "./order";
-import { PAYMENT_MODE_LABELS, type PaymentModeValue } from "./payment";
-import { STAFF_PAYMENT_MODE_LABELS, STAFF_RECEIVED_MODE_LABELS, type StaffPaymentModeValue } from "./staff-account";
+import { paymentModeText } from "./text";
 
 // The accounts book. Shared by the server (actions, service, export) and the
 // browser (the entry popup, the table), so both enforce the same rules. No
@@ -23,16 +22,6 @@ export const ACCOUNT_DIRECTION_LABELS: Record<AccountDirectionValue, string> = {
     OUT: "Payment",
 };
 
-export const ACCOUNT_ENTRY_MODES = ["CASH_OFFICE", "CASH_OWNER", "ONLINE", "OTHER"] as const;
-export type AccountEntryModeValue = (typeof ACCOUNT_ENTRY_MODES)[number];
-
-export const ACCOUNT_ENTRY_MODE_LABELS: Record<AccountEntryModeValue, string> = {
-    CASH_OFFICE: "Cash - Office",
-    CASH_OWNER: "Cash - Owner",
-    ONLINE: "Online",
-    OTHER: "Other",
-};
-
 /**
  * Where a row of the book comes from:
  *   ENTRY    -- typed into the book (the only kind that can be edited / deleted)
@@ -52,31 +41,13 @@ export const ACCOUNT_SOURCE_LABELS: Record<AccountSource, string> = {
     STAFF_RECEIVED: "Received from staff",
 };
 
-/**
- * "How" for any row. The stored value comes from a different list depending
- * on where the row comes from, so the label is looked up in that list.
- * One function, used by the table and the Excel file.
- */
-export function accountModeLabel(source: AccountSource, mode: string): string {
-    switch (source) {
-        case "ENTRY":
-            return ACCOUNT_ENTRY_MODE_LABELS[mode as AccountEntryModeValue] ?? mode;
-        case "PAYMENT":
-        case "REFUND":
-            return PAYMENT_MODE_LABELS[mode as PaymentModeValue] ?? mode;
-        case "STAFF_PAID":
-            return STAFF_PAYMENT_MODE_LABELS[mode as StaffPaymentModeValue] ?? mode;
-        case "STAFF_RECEIVED":
-            return STAFF_RECEIVED_MODE_LABELS[mode as keyof typeof STAFF_RECEIVED_MODE_LABELS] ?? mode;
-    }
-}
-
 /** Add entry and Edit entry -- the same popup, the same rules. */
 export const accountEntrySchema = z.object({
     entryDate: dateField("Date"),
     direction: z.enum(ACCOUNT_DIRECTIONS, { error: "Please choose Receipt or Payment" }),
     amount: rupees("Amount"),
-    mode: z.enum(ACCOUNT_ENTRY_MODES, { error: "Please choose how the money moved" }),
+    // Free text ("Cash-Office", "JF"...), see validators/text.ts.
+    mode: paymentModeText("Please write how the money moved"),
     reason: z.string().trim().min(1, "Please give a reason").max(200, "The reason can be at most 200 characters"),
 });
 

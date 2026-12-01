@@ -5,7 +5,6 @@ import { FileText, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatDate, formatDateTime } from "@/lib/date";
 import type { OrderDetails as Order } from "@/server/services/order.service";
-import type { PaymentModeValue } from "@/server/validators/payment";
 import { SectionCard } from "@/features/order/SectionCard";
 import { formatRupees } from "@/lib/money";
 import { paymentStatusStyle } from "@/features/order/paymentStatus";
@@ -42,7 +41,7 @@ type OpenDialog =
     | {
           kind: "voidPayment";
           contractId: number;
-          payment: { id: number; amount: number; paidOn: Date; mode: PaymentModeValue };
+          payment: { id: number; amount: number; paidOn: Date; mode: string };
       }
     | { kind: "addRefund"; contractId: number; backTo: boolean }
     | null;

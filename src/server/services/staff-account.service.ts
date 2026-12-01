@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Prisma, Role, StaffEntryType, StaffPaymentMode } from "@prisma/client";
+import type { Prisma, Role, StaffEntryType } from "@prisma/client";
 import type { Db } from "@/server/db/client";
 import { todayInKerala } from "@/server/domain/age";
 import { fromIsoDate, toDayNumber } from "@/server/domain/days";
@@ -432,7 +432,7 @@ export async function addStaffEntry(db: Db, user: AuthUser, staffId: number, inp
                 amount: input.type === "PAID" ? -input.amount : input.amount,
                 entryDate: fromIsoDate(input.entryDate),
                 remarks: input.remarks,
-                mode: movesMoney ? (input.mode as StaffPaymentMode) : null,
+                mode: movesMoney ? input.mode : null,
                 accountDetails: movesMoney ? input.accountDetails : null,
                 recordedById: user.id,
             },
