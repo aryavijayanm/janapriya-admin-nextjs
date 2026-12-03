@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Db } from "@/server/db/client";
 import { deleteOldLoginAttempts } from "@/server/services/auth.service";
+import { ALL_ROLES, assertRole, type AuthUser } from "@/server/services/authz";
 import { startDueContracts } from "@/server/services/order.service";
 import { refreshAllStaffBalances } from "@/server/services/staff-balance.service";
 
@@ -42,4 +43,23 @@ export async function runDailyJobs(db: Db): Promise<DailyJobsReport> {
         staffBalancesChanged: balances.changed,
         loginAttemptsDeleted,
     };
+}
+
+/**
+ * The dashboard's "Run nightly job" button: the same jobs, started by a
+ * logged-in person instead of the scheduler -- for a night the scheduler
+ * missed, or to see a due contract right away.
+ *
+ * Safe to press any time (see above): each step only does what is due, and a
+ * contract can't be created twice even if this overlaps the 02:00 run (the
+ * unique orderId + contractNumber rule refuses the second one).
+ *
+ * Who may press it is decided HERE, not in the button: today everyone
+ * (ALL_ROLES). Narrowing it later is this one line.
+ */
+export async function runDailyJobsNow(db: Db, user: AuthUser): Promise<DailyJobsReport> {
+    assertRole(user, ALL_ROLES);
+    const report = await runDailyJobs(db);
+    console.info(`Nightly job run by ${user.username} (id ${user.id}): ${JSON.stringify(report)}`);
+    return report;
 }

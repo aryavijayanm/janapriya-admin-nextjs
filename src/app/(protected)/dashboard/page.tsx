@@ -11,6 +11,7 @@ import { PaymentsCard } from "@/features/dashboard/PaymentsCard";
 import { AccountsBookCard } from "@/features/dashboard/AccountsBookCard";
 import { ActivitiesCard } from "@/features/dashboard/ActivitiesCard";
 import { QuickCard } from "@/features/dashboard/QuickCard";
+import { RunNightlyJobButton } from "@/features/dashboard/RunNightlyJobButton";
 
 // The dashboard is its own slice: customer payments, staff balances, the
 // accounts book and today's activities. Each card reads only stored/indexed
@@ -37,7 +38,10 @@ export default async function DashboardPage() {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-2xl font-bold text-gray-800">Dashboard</h1>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <h1 className="text-2xl font-bold text-gray-800">Dashboard</h1>
+                <RunNightlyJobButton />
+            </div>
             {/* ONE grid for every box. auto-rows-fr makes every row the same
                 height (the tallest card's), and each box fills its cell -- so a
                 small box is always exactly as tall as a big card, on any screen.
